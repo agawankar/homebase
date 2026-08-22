@@ -69,6 +69,7 @@ const AppShell = ({ sidebarProps, children }) => {
           flex: 1,
           minWidth: 0,
           mt: { xs: 7, md: 0 },
+          ml: { xs: 0, md: `${SIDEBAR_WIDTH}px` },
           p: { xs: 2, sm: 3, md: 4 },
         }}
       >
