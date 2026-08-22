@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useTheme } from "@mui/material";
 
 import { categoricalPalette, chartTokens } from "../../theme";
 import { daysInMonth, formatMoney, monthLabel } from "../../utils/money";
@@ -8,6 +8,7 @@ import { daysInMonth, formatMoney, monthLabel } from "../../utils/money";
 const CHART_HEIGHT = 160;
 
 const DailySpendChart = ({ expenses, month }) => {
+  const mode = useTheme().palette.mode;
   const [hoverDay, setHoverDay] = useState(null);
 
   const total = daysInMonth(month);
@@ -23,7 +24,8 @@ const DailySpendChart = ({ expenses, month }) => {
   const avg = values.length > 0 ? expenses.reduce((sum, e) => sum + e.amount, 0) / total : 0;
   const avgPct = Math.min(100, (avg / max) * 100);
 
-  const barColor = categoricalPalette[0];
+  const barColor = categoricalPalette(mode)[0];
+  const track = chartTokens(mode).track;
   const hoverAmount = hoverDay ? totalsByDay[hoverDay] || 0 : null;
   const tooltipLeftPct = hoverDay ? ((hoverDay - 0.5) / total) * 100 : 0;
 
@@ -96,11 +98,11 @@ const DailySpendChart = ({ expenses, month }) => {
                 sx={{
                   flex: 1,
                   height: `${heightPct}%`,
-                  bgcolor: hoverDay === day ? barColor : amount > 0 ? barColor : chartTokens.track,
+                  bgcolor: hoverDay === day ? barColor : amount > 0 ? barColor : track,
                   opacity: hoverDay === day ? 1 : amount > 0 ? 0.85 : 1,
                   borderRadius: "3px 3px 0 0",
                   cursor: "default",
-                  transition: "opacity 0.1s",
+                  transition: "opacity 0.1s, height 0.35s ease",
                 }}
               />
             );

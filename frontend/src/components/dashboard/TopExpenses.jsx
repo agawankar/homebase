@@ -1,10 +1,11 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useTheme } from "@mui/material";
 
 import { colorForCategory } from "../../theme";
 import { iconForCategory } from "../../utils/categoryIcons";
 import { formatMoney } from "../../utils/money";
 
 const TopExpenses = ({ expenses }) => {
+  const mode = useTheme().palette.mode;
   const top = [...expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
 
   return (
@@ -21,7 +22,7 @@ const TopExpenses = ({ expenses }) => {
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {top.map((expense) => {
             const Icon = iconForCategory(expense.category?.name);
-            const color = colorForCategory(expense.categoryId);
+            const color = colorForCategory(expense.categoryId, mode);
 
             return (
               <Box key={expense.id} sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>

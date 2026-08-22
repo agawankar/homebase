@@ -8,6 +8,7 @@ import {
   IconButton,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -15,14 +16,19 @@ import SavingsIcon from "@mui/icons-material/Savings";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 
 import { colorForCategory } from "../../theme";
+import { useColorMode } from "../../context/ColorModeContext";
 import { iconForCategory } from "../../utils/categoryIcons";
 import { formatMoney } from "../../utils/money";
 
 const SIDEBAR_WIDTH = 288;
 
 const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCategory, onLogout }) => {
+  const mode = useTheme().palette.mode;
+  const { toggleMode } = useColorMode();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
 
@@ -68,9 +74,17 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
           <SavingsIcon />
         </Box>
 
-        <Typography variant="h6" sx={{ fontWeight: 800 }}>
+        <Typography variant="h6" sx={{ fontWeight: 800, flex: 1 }}>
           Spendly
         </Typography>
+
+        <IconButton
+          size="small"
+          onClick={toggleMode}
+          aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {mode === "dark" ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+        </IconButton>
       </Box>
 
       <Box
@@ -157,8 +171,8 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  bgcolor: `${colorForCategory(category.id)}1f`,
-                  color: colorForCategory(category.id),
+                  bgcolor: `${colorForCategory(category.id, mode)}1f`,
+                  color: colorForCategory(category.id, mode),
                   flexShrink: 0,
                 }}
               >

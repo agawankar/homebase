@@ -7,36 +7,43 @@ import CalendarViewDayIcon from "@mui/icons-material/CalendarViewDay";
 
 import TrendChip from "./TrendChip";
 import { formatMoney } from "../../utils/money";
+import { useCountUp } from "../../utils/useCountUp";
 
-const Card = ({ icon, label, value, tone, trend }) => (
-  <Paper
-    elevation={0}
-    sx={{
-      flex: "1 1 200px",
-      p: 2.5,
-      borderRadius: 3,
-      border: 1,
-      borderColor: "divider",
-      display: "flex",
-      alignItems: "flex-start",
-      gap: 1.5,
-    }}
-  >
-    <Avatar sx={{ bgcolor: `${tone}.main`, width: 40, height: 40 }}>{icon}</Avatar>
+const Card = ({ icon, label, value, tone, trend }) => {
+  const animated = useCountUp(value);
 
-    <Box sx={{ minWidth: 0 }}>
-      <Typography color="text.secondary" variant="body2">
-        {label}
-      </Typography>
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        flex: "1 1 200px",
+        p: 2.5,
+        borderRadius: 3,
+        border: 1,
+        borderColor: "divider",
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 1.5,
+        transition: "box-shadow 0.2s, transform 0.2s",
+        "&:hover": { boxShadow: 3, transform: "translateY(-1px)" },
+      }}
+    >
+      <Avatar sx={{ bgcolor: `${tone}.main`, width: 40, height: 40 }}>{icon}</Avatar>
 
-      <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.3 }}>
-        {formatMoney(value)}
-      </Typography>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography color="text.secondary" variant="body2">
+          {label}
+        </Typography>
 
-      <Box sx={{ mt: 0.25, minHeight: 18 }}>{trend}</Box>
-    </Box>
-  </Paper>
-);
+        <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.3 }}>
+          {formatMoney(animated)}
+        </Typography>
+
+        <Box sx={{ mt: 0.25, minHeight: 18 }}>{trend}</Box>
+      </Box>
+    </Paper>
+  );
+};
 
 const SummaryCards = ({ totalIncome, totalExpense, prevIncome, prevExpense, avgDaily }) => {
   const balance = totalIncome - totalExpense;

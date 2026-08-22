@@ -1,11 +1,20 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useTheme } from "@mui/material";
 
 import { categoricalPalette, chartTokens } from "../../theme";
 import { formatMoney } from "../../utils/money";
 
 const MAX_SLOTS = 6;
+const SIZE = 128;
+const STROKE = 16;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const GAP_PX = 3;
 
 const CategoryBreakdownChart = ({ expenses, categories }) => {
+  const mode = useTheme().palette.mode;
+  const palette = categoricalPalette(mode);
+  const muted = chartTokens(mode).muted;
+
   const totalsById = expenses.reduce((acc, expense) => {
     acc[expense.categoryId] = (acc[expense.categoryId] || 0) + expense.amount;
     return acc;
@@ -36,7 +45,25 @@ const CategoryBreakdownChart = ({ expenses, categories }) => {
   }
 
   const grandTotal = ranked.reduce((sum, item) => sum + item.total, 0);
-  const max = Math.max(1, ...visible.map((item) => item.total));
+
+  const { segments } = visible.reduce(
+    (acc, item, index) => {
+      const fraction = grandTotal > 0 ? item.total / grandTotal : 0;
+      const dash = fraction * CIRCUMFERENCE;
+
+      acc.segments.push({
+        ...item,
+        color: item.id === "other" ? muted : palette[index],
+        dashArray: `${Math.max(0, dash - GAP_PX)} ${CIRCUMFERENCE}`,
+        dashOffset: CIRCUMFERENCE - acc.cumulative,
+        share: fraction * 100,
+      });
+      acc.cumulative += dash;
+
+      return acc;
+    },
+    { segments: [], cumulative: 0 },
+  );
 
   return (
     <Box>
@@ -52,76 +79,86 @@ const CategoryBreakdownChart = ({ expenses, categories }) => {
         )}
       </Box>
 
-      {visible.length === 0 ? (
+      {segments.length === 0 ? (
         <Typography variant="body2" color="text.disabled" sx={{ py: 2 }}>
           No expenses yet this month.
         </Typography>
       ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          {visible.map((item, index) => {
-            const isOther = item.id === "other";
-            const color = isOther ? chartTokens.muted : categoricalPalette[index];
-            const widthPct = (item.total / max) * 100;
-            const share = grandTotal > 0 ? (item.total / grandTotal) * 100 : 0;
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2.5, flexWrap: "wrap" }}>
+          <Box sx={{ position: "relative", width: SIZE, height: SIZE, flexShrink: 0, mx: "auto" }}>
+            <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="Spending by category">
+              <circle
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RADIUS}
+                fill="none"
+                stroke={chartTokens(mode).track}
+                strokeWidth={STROKE}
+              />
 
-            return (
-              <Box key={item.id} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography
-                  variant="caption"
-                  color="text.disabled"
-                  sx={{ width: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
-                >
-                  {index + 1}
-                </Typography>
+              {segments.map((segment) => (
+                <circle
+                  key={segment.id}
+                  cx={SIZE / 2}
+                  cy={SIZE / 2}
+                  r={RADIUS}
+                  fill="none"
+                  stroke={segment.color}
+                  strokeWidth={STROKE}
+                  strokeDasharray={segment.dashArray}
+                  strokeDashoffset={segment.dashOffset}
+                  transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+                  style={{ transition: "stroke-dasharray 0.4s ease, stroke-dashoffset 0.4s ease" }}
+                />
+              ))}
+            </svg>
 
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ width: 92, flexShrink: 0 }}
-                  noWrap
-                  title={item.name}
-                >
-                  {item.name}
-                </Typography>
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Typography variant="caption" color="text.disabled">
+                Total
+              </Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, lineHeight: 1.1 }}>
+                {formatMoney(grandTotal)}
+              </Typography>
+            </Box>
+          </Box>
 
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, flex: 1, minWidth: 180 }}>
+            {segments.map((segment) => (
+              <Box key={segment.id} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <Box
                   sx={{
-                    flex: 1,
-                    height: 10,
-                    borderRadius: 999,
-                    bgcolor: "action.hover",
-                    overflow: "hidden",
+                    width: 9,
+                    height: 9,
+                    borderRadius: "50%",
+                    bgcolor: segment.color,
+                    flexShrink: 0,
                   }}
-                >
-                  <Box
-                    sx={{
-                      width: `${widthPct}%`,
-                      minWidth: item.total > 0 ? 10 : 0,
-                      height: "100%",
-                      borderRadius: 999,
-                      bgcolor: color,
-                      transition: "width 0.4s ease",
-                    }}
-                  />
-                </Box>
+                />
 
-                <Typography
-                  variant="caption"
-                  color="text.disabled"
-                  sx={{ width: 34, textAlign: "right" }}
-                >
-                  {share.toFixed(0)}%
+                <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1 }} title={segment.name}>
+                  {segment.name}
                 </Typography>
 
-                <Typography
-                  variant="body2"
-                  sx={{ width: 84, textAlign: "right", fontWeight: 700 }}
-                >
-                  {formatMoney(item.total)}
+                <Typography variant="caption" color="text.disabled" sx={{ width: 32, textAlign: "right" }}>
+                  {segment.share.toFixed(0)}%
+                </Typography>
+
+                <Typography variant="body2" sx={{ width: 80, textAlign: "right", fontWeight: 700 }}>
+                  {formatMoney(segment.total)}
                 </Typography>
               </Box>
-            );
-          })}
+            ))}
+          </Box>
         </Box>
       )}
     </Box>

@@ -16,6 +16,7 @@ import {
   TableSortLabel,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -48,6 +49,7 @@ const getSortValue = (expense, field) => {
 };
 
 const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
+  const mode = useTheme().palette.mode;
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [sort, setSort] = useState({ field: "date", direction: "desc" });
 
@@ -133,7 +135,7 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
             ) : (
               visibleExpenses.map((expense) => {
                 const Icon = iconForCategory(expense.category?.name);
-                const color = colorForCategory(expense.categoryId);
+                const color = colorForCategory(expense.categoryId, mode);
 
                 return (
                   <TableRow key={expense.id} hover>

@@ -229,92 +229,109 @@ const Dashboard = () => {
         </Box>
       </Box>
 
-      <Box sx={{ mb: 2 }}>
-        <SummaryCards
-          totalIncome={totalIncome}
-          totalExpense={totalExpense}
-          prevIncome={prevTotals.income}
-          prevExpense={prevTotals.expense}
-          avgDaily={avgDaily}
-        />
-      </Box>
-
       <Box
+        key={month}
         sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "5fr 7fr" },
-          gap: 2,
-          mb: 2,
-          alignItems: "stretch",
+          animation: "dashFadeIn 0.35s ease",
+          "@keyframes dashFadeIn": {
+            from: { opacity: 0, transform: "translateY(6px)" },
+            to: { opacity: 1, transform: "translateY(0)" },
+          },
         }}
       >
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 3,
-              border: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-            }}
-          >
-            <CategoryBreakdownChart expenses={expenses} categories={categories} />
-          </Box>
-
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 3,
-              border: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-              flex: 1,
-            }}
-          >
-            <TopExpenses expenses={expenses} />
-          </Box>
+        <Box sx={{ mb: 2 }}>
+          <SummaryCards
+            totalIncome={totalIncome}
+            totalExpense={totalExpense}
+            prevIncome={prevTotals.income}
+            prevExpense={prevTotals.expense}
+            avgDaily={avgDaily}
+          />
         </Box>
 
         <Box
           sx={{
-            p: 2.5,
-            borderRadius: 3,
-            border: 1,
-            borderColor: "divider",
-            bgcolor: "background.paper",
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "5fr 7fr" },
+            gap: 2,
+            mb: 2,
+            alignItems: "stretch",
           }}
         >
-          <DailySpendChart expenses={expenses} month={month} />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <Box
+              sx={{
+                p: 2.5,
+                borderRadius: 3,
+                border: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+                transition: "box-shadow 0.2s",
+                "&:hover": { boxShadow: 3 },
+              }}
+            >
+              <CategoryBreakdownChart expenses={expenses} categories={categories} />
+            </Box>
+
+            <Box
+              sx={{
+                p: 2.5,
+                borderRadius: 3,
+                border: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+                flex: 1,
+                transition: "box-shadow 0.2s",
+                "&:hover": { boxShadow: 3 },
+              }}
+            >
+              <TopExpenses expenses={expenses} />
+            </Box>
+          </Box>
+
+          <Box
+            sx={{
+              p: 2.5,
+              borderRadius: 3,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              transition: "box-shadow 0.2s",
+              "&:hover": { boxShadow: 3 },
+            }}
+          >
+            <DailySpendChart expenses={expenses} month={month} />
+          </Box>
         </Box>
+
+        <Tabs value={tab} onChange={(event, value) => setTab(value)} sx={{ mb: 1.5, minHeight: 36 }}>
+          <Tab value="expenses" label="Expenses" sx={{ minHeight: 36 }} />
+          <Tab value="income" label="Income" sx={{ minHeight: 36 }} />
+        </Tabs>
+
+        {loading ? (
+          <Typography color="text.secondary">Loading...</Typography>
+        ) : tab === "expenses" ? (
+          <ExpenseTable
+            expenses={expenses}
+            categories={categories}
+            onEdit={(expense) => {
+              setEditingExpense(expense);
+              setExpenseDialogOpen(true);
+            }}
+            onDelete={handleDeleteExpense}
+          />
+        ) : (
+          <IncomeTable
+            incomes={incomes}
+            onEdit={(income) => {
+              setEditingIncome(income);
+              setIncomeDialogOpen(true);
+            }}
+            onDelete={handleDeleteIncome}
+          />
+        )}
       </Box>
-
-      <Tabs value={tab} onChange={(event, value) => setTab(value)} sx={{ mb: 1.5, minHeight: 36 }}>
-        <Tab value="expenses" label="Expenses" sx={{ minHeight: 36 }} />
-        <Tab value="income" label="Income" sx={{ minHeight: 36 }} />
-      </Tabs>
-
-      {loading ? (
-        <Typography color="text.secondary">Loading...</Typography>
-      ) : tab === "expenses" ? (
-        <ExpenseTable
-          expenses={expenses}
-          categories={categories}
-          onEdit={(expense) => {
-            setEditingExpense(expense);
-            setExpenseDialogOpen(true);
-          }}
-          onDelete={handleDeleteExpense}
-        />
-      ) : (
-        <IncomeTable
-          incomes={incomes}
-          onEdit={(income) => {
-            setEditingIncome(income);
-            setIncomeDialogOpen(true);
-          }}
-          onDelete={handleDeleteIncome}
-        />
-      )}
 
       <ExpenseDialog
         open={expenseDialogOpen}
