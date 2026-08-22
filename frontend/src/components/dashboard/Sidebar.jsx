@@ -1,13 +1,49 @@
-import { Avatar, Box, Button, Divider, Paper, Typography } from "@mui/material";
+import { useState } from "react";
+
+import {
+  Avatar,
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 
 import LogoutIcon from "@mui/icons-material/Logout";
-import ChecklistIcon from "@mui/icons-material/Checklist";
+import SavingsIcon from "@mui/icons-material/Savings";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
-import { stageColors, stageLabels } from "../../theme";
+import { colorForCategory } from "../../theme";
+import { iconForCategory } from "../../utils/categoryIcons";
+import { formatMoney } from "../../utils/money";
 
-const SIDEBAR_WIDTH = 264;
+const SIDEBAR_WIDTH = 288;
 
-const Sidebar = ({ user, counts, onLogout }) => {
+const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCategory, onLogout }) => {
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+
+  const sortedCategories = [...categories].sort(
+    (a, b) => (categoryTotals[b.id] || 0) - (categoryTotals[a.id] || 0),
+  );
+
+  const handleAdd = async (event) => {
+    event.preventDefault();
+
+    if (!name.trim()) {
+      return;
+    }
+
+    await onAddCategory(name.trim());
+
+    setName("");
+    setAdding(false);
+  };
+
   return (
     <Paper
       elevation={0}
@@ -38,11 +74,11 @@ const Sidebar = ({ user, counts, onLogout }) => {
             color: "primary.contrastText",
           }}
         >
-          <ChecklistIcon />
+          <SavingsIcon />
         </Box>
 
         <Typography variant="h6" sx={{ fontWeight: 800 }}>
-          Flowdo
+          Spendly
         </Typography>
       </Box>
 
@@ -72,45 +108,92 @@ const Sidebar = ({ user, counts, onLogout }) => {
         </Box>
       </Box>
 
-      <Typography
-        variant="overline"
-        color="text.secondary"
-        sx={{ fontWeight: 700, letterSpacing: 1 }}
-      >
-        Board
-      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Typography
+          variant="overline"
+          color="text.secondary"
+          sx={{ fontWeight: 700, letterSpacing: 1 }}
+        >
+          Categories
+        </Typography>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1 }}>
-        {Object.keys(stageLabels).map((key) => (
-          <Box
-            key={key}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              px: 1.5,
-              py: 1,
-              borderRadius: 2,
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <IconButton size="small" onClick={() => setAdding((current) => !current)}>
+          {adding ? <CloseIcon fontSize="small" /> : <AddIcon fontSize="small" />}
+        </IconButton>
+      </Box>
+
+      {adding && (
+        <Box component="form" onSubmit={handleAdd} sx={{ display: "flex", gap: 1, mt: 1, mb: 1 }}>
+          <TextField
+            autoFocus
+            size="small"
+            placeholder="New category"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            fullWidth
+          />
+
+          <Button type="submit" variant="contained" size="small">
+            Add
+          </Button>
+        </Box>
+      )}
+
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1, overflowY: "auto" }}>
+        {sortedCategories.map((category) => {
+          const Icon = iconForCategory(category.name);
+          const total = categoryTotals[category.id] || 0;
+
+          return (
+            <Box
+              key={category.id}
+              className="category-row"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.25,
+                px: 1,
+                py: 0.75,
+                borderRadius: 2,
+                "&:hover .delete-btn": { opacity: 1 },
+              }}
+            >
               <Box
                 sx={{
-                  width: 8,
-                  height: 8,
+                  width: 26,
+                  height: 26,
                   borderRadius: "50%",
-                  bgcolor: stageColors[key],
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  bgcolor: `${colorForCategory(category.id)}1f`,
+                  color: colorForCategory(category.id),
+                  flexShrink: 0,
                 }}
-              />
+              >
+                <Icon sx={{ fontSize: 15 }} />
+              </Box>
 
-              <Typography variant="body2">{stageLabels[key]}</Typography>
+              <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                {category.name}
+              </Typography>
+
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
+                {formatMoney(total)}
+              </Typography>
+
+              <IconButton
+                size="small"
+                className="delete-btn"
+                onClick={() => onDeleteCategory(category.id)}
+                sx={{ opacity: 0, transition: "opacity 0.15s", ml: 0.25 }}
+                aria-label={`Delete ${category.name}`}
+              >
+                <DeleteOutlineIcon fontSize="small" />
+              </IconButton>
             </Box>
-
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
-              {counts[key] ?? 0}
-            </Typography>
-          </Box>
-        ))}
+          );
+        })}
       </Box>
 
       <Box sx={{ flex: 1 }} />

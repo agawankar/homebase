@@ -1,24 +1,28 @@
 import { createTheme } from "@mui/material/styles";
 
-// Workflow-stage identity colors (kanban columns)
-export const stageColors = {
-  TODO: "#2a78d6",
-  IN_PROGRESS: "#eb6834",
-  DONE: "#0ca30c",
+// Fixed status colors (validated for CVD/contrast) — never reused as series colors
+export const moneyColors = {
+  income: "#0ca30c",
+  expense: "#d03b3b",
 };
 
-export const stageLabels = {
-  TODO: "To Do",
-  IN_PROGRESS: "In Progress",
-  DONE: "Done",
-};
+// 8-hue categorical order (validated adjacency in both light/dark) used for
+// per-category chart series and chip accents
+export const categoricalPalette = [
+  "#2a78d6", // blue
+  "#eb6834", // orange
+  "#1baf7a", // aqua
+  "#eda100", // yellow
+  "#e87ba4", // magenta
+  "#008300", // green
+  "#4a3aa7", // violet
+  "#e34948", // red
+];
 
-// Priority severity colors, shared by chips and the priority chart
-export const priorityColors = {
-  LOW: "#0ca30c",
-  MEDIUM: "#fab219",
-  HIGH: "#d03b3b",
-};
+// Deterministic, stable color per category id — used for chips/accents
+// outside of ranked charts (which assign color by rank instead)
+export const colorForCategory = (id) =>
+  categoricalPalette[Math.abs(Number(id)) % categoricalPalette.length];
 
 export const chartTokens = {
   track: "#e1e0d9",
@@ -38,17 +42,17 @@ const theme = createTheme({
       main: "#1baf7a",
     },
     success: {
-      main: priorityColors.LOW,
+      main: moneyColors.income,
       light: "#3fbb3f",
       dark: "#087a08",
     },
     warning: {
-      main: priorityColors.MEDIUM,
+      main: "#fab219",
       light: "#fcc35a",
       dark: "#c98500",
     },
     error: {
-      main: priorityColors.HIGH,
+      main: moneyColors.expense,
       light: "#dd6a6a",
       dark: "#a82424",
     },

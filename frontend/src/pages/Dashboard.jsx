@@ -1,124 +1,151 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { Box, Button, InputAdornment, Paper, TextField, Typography } from "@mui/material";
-
-import SearchIcon from "@mui/icons-material/Search";
+import { Alert, Box, Button, Snackbar, Tab, Tabs, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
-
-import NewTodoDialog from "../components/todos/NewTodoDialog";
-import EditTodoDialog from "../components/todos/EditTodoDialog";
+import { currentMonth } from "../utils/money";
 
 import Sidebar from "../components/dashboard/Sidebar";
-import CompletionRing from "../components/dashboard/CompletionRing";
-import PriorityBreakdown from "../components/dashboard/PriorityBreakdown";
-import TodoTable from "../components/dashboard/TodoTable";
+import MonthNav from "../components/dashboard/MonthNav";
+import SummaryCards from "../components/dashboard/SummaryCards";
+import CategoryBreakdownChart from "../components/dashboard/CategoryBreakdownChart";
+import DailySpendChart from "../components/dashboard/DailySpendChart";
+
+import ExpenseTable from "../components/expenses/ExpenseTable";
+import ExpenseDialog from "../components/expenses/ExpenseDialog";
+
+import IncomeTable from "../components/income/IncomeTable";
+import IncomeDialog from "../components/income/IncomeDialog";
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
 
-  const [todos, setTodos] = useState([]);
+  const [month, setMonth] = useState(currentMonth());
+  const [tab, setTab] = useState("expenses");
+
+  const [categories, setCategories] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [incomes, setIncomes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
 
-  const [newDialogOpen, setNewDialogOpen] = useState(false);
-  const [editingTodo, setEditingTodo] = useState(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null);
+
+  const [incomeDialogOpen, setIncomeDialogOpen] = useState(false);
+  const [editingIncome, setEditingIncome] = useState(null);
+
+  const [toast, setToast] = useState(null);
 
   // --------------------------------------------------
-  // Load Todos
+  // Load data
   // --------------------------------------------------
 
-  const loadTodos = async () => {
+  const loadCategories = async () => {
+    const response = await api.get("/categories");
+    setCategories(response.data.data);
+  };
+
+  const loadMonthData = async () => {
     try {
       setLoading(true);
 
-      const response = await api.get("/todos");
+      const [expenseRes, incomeRes] = await Promise.all([
+        api.get("/expenses", { params: { month } }),
+        api.get("/incomes", { params: { month } }),
+      ]);
 
-      setTodos(response.data.data);
+      setExpenses(expenseRes.data.data);
+      setIncomes(incomeRes.data.data);
     } catch (error) {
-      console.error("Failed to load todos:", error);
+      console.error("Failed to load month data:", error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadTodos();
+    loadCategories();
   }, []);
 
+  useEffect(() => {
+    loadMonthData();
+  }, [month]);
+
   // --------------------------------------------------
-  // Create Todo
+  // Categories
   // --------------------------------------------------
 
-  const handleTodoCreated = async (todoData) => {
+  const handleAddCategory = async (name) => {
     try {
-      const response = await api.post("/todos", todoData);
-
-      setTodos((current) => [response.data.data, ...current]);
+      const response = await api.post("/categories", { name });
+      setCategories((current) => [...current, response.data.data]);
     } catch (error) {
-      console.error("Failed to create todo:", error);
+      setToast(error.response?.data?.message || "Failed to add category");
+    }
+  };
+
+  const handleDeleteCategory = async (id) => {
+    try {
+      await api.delete(`/categories/${id}`);
+      setCategories((current) => current.filter((category) => category.id !== id));
+    } catch (error) {
+      setToast(error.response?.data?.message || "Failed to delete category");
     }
   };
 
   // --------------------------------------------------
-  // Edit Todo
+  // Expenses
   // --------------------------------------------------
 
-  const handleEdit = (todo) => {
-    setEditingTodo(todo);
-    setEditDialogOpen(true);
-  };
-
-  const handleTodoUpdated = async (id, todoData) => {
-    try {
-      const response = await api.put(`/todos/${id}`, todoData);
-
-      setTodos((current) =>
-        current.map((todo) => (todo.id === id ? response.data.data : todo)),
+  const handleExpenseSubmit = async (data) => {
+    if (editingExpense) {
+      const response = await api.put(`/expenses/${editingExpense.id}`, data);
+      setExpenses((current) =>
+        current.map((expense) => (expense.id === editingExpense.id ? response.data.data : expense)),
       );
-    } catch (error) {
-      console.error("Failed to update todo:", error);
+    } else {
+      const response = await api.post("/expenses", data);
+      if (response.data.data.date.slice(0, 7) === month) {
+        setExpenses((current) => [response.data.data, ...current]);
+      }
+    }
+  };
 
-      throw error;
+  const handleDeleteExpense = async (id) => {
+    try {
+      await api.delete(`/expenses/${id}`);
+      setExpenses((current) => current.filter((expense) => expense.id !== id));
+    } catch (error) {
+      setToast(error.response?.data?.message || "Failed to delete expense");
     }
   };
 
   // --------------------------------------------------
-  // Move Todo (status change)
+  // Income
   // --------------------------------------------------
 
-  const handleMove = async (id, status) => {
-    const previous = todos;
-
-    setTodos((current) => current.map((todo) => (todo.id === id ? { ...todo, status } : todo)));
-
-    try {
-      const response = await api.patch(`/todos/${id}/status`, { status });
-
-      setTodos((current) =>
-        current.map((todo) => (todo.id === id ? response.data.data : todo)),
+  const handleIncomeSubmit = async (data) => {
+    if (editingIncome) {
+      const response = await api.put(`/incomes/${editingIncome.id}`, data);
+      setIncomes((current) =>
+        current.map((income) => (income.id === editingIncome.id ? response.data.data : income)),
       );
-    } catch (error) {
-      console.error("Failed to update todo status:", error);
-
-      setTodos(previous);
+    } else {
+      const response = await api.post("/incomes", data);
+      if (response.data.data.date.slice(0, 7) === month) {
+        setIncomes((current) => [response.data.data, ...current]);
+      }
     }
   };
 
-  // --------------------------------------------------
-  // Delete Todo
-  // --------------------------------------------------
-
-  const handleDelete = async (id) => {
+  const handleDeleteIncome = async (id) => {
     try {
-      await api.delete(`/todos/${id}`);
-
-      setTodos((current) => current.filter((todo) => todo.id !== id));
+      await api.delete(`/incomes/${id}`);
+      setIncomes((current) => current.filter((income) => income.id !== id));
     } catch (error) {
-      console.error("Failed to delete todo:", error);
+      setToast(error.response?.data?.message || "Failed to delete income");
     }
   };
 
@@ -126,37 +153,28 @@ const Dashboard = () => {
   // Derived data
   // --------------------------------------------------
 
-  const counts = useMemo(
-    () => ({
-      TODO: todos.filter((todo) => todo.status === "TODO").length,
-      IN_PROGRESS: todos.filter((todo) => todo.status === "IN_PROGRESS").length,
-      DONE: todos.filter((todo) => todo.status === "DONE").length,
-    }),
-    [todos],
+  const totalIncome = useMemo(() => incomes.reduce((sum, income) => sum + income.amount, 0), [incomes]);
+  const totalExpense = useMemo(() => expenses.reduce((sum, expense) => sum + expense.amount, 0), [expenses]);
+
+  const categoryTotals = useMemo(
+    () =>
+      expenses.reduce((acc, expense) => {
+        acc[expense.categoryId] = (acc[expense.categoryId] || 0) + expense.amount;
+        return acc;
+      }, {}),
+    [expenses],
   );
-
-  const filteredTodos = useMemo(() => {
-    if (!search.trim()) {
-      return todos;
-    }
-
-    const searchValue = search.trim().toLowerCase();
-
-    return todos.filter((todo) => {
-      const title = todo.title?.toLowerCase() || "";
-      const description = todo.description?.toLowerCase() || "";
-
-      return title.includes(searchValue) || description.includes(searchValue);
-    });
-  }, [todos, search]);
-
-  // --------------------------------------------------
-  // Render
-  // --------------------------------------------------
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
-      <Sidebar user={user} counts={counts} onLogout={logout} />
+      <Sidebar
+        user={user}
+        categories={categories}
+        categoryTotals={categoryTotals}
+        onAddCategory={handleAddCategory}
+        onDeleteCategory={handleDeleteCategory}
+        onLogout={logout}
+      />
 
       <Box sx={{ flex: 1, p: 4, minWidth: 0 }}>
         <Box
@@ -169,85 +187,116 @@ const Dashboard = () => {
             flexWrap: "wrap",
           }}
         >
-          <Box>
-            <Typography variant="h4">Dashboard</Typography>
+          <MonthNav month={month} onChange={setMonth} />
 
-            <Typography color="text.secondary">Welcome back, {user?.name}</Typography>
-          </Box>
-
-          <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-            <TextField
-              placeholder="Search todos..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              size="small"
-              sx={{ width: 260, "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: "background.paper" } }}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" color="action" />
-                    </InputAdornment>
-                  ),
-                },
+          <Box sx={{ display: "flex", gap: 1.5 }}>
+            <Button
+              variant="outlined"
+              color="success"
+              startIcon={<AddIcon />}
+              onClick={() => {
+                setEditingIncome(null);
+                setIncomeDialogOpen(true);
               }}
-            />
+              sx={{ borderRadius: 2 }}
+            >
+              Income
+            </Button>
 
             <Button
               variant="contained"
               startIcon={<AddIcon />}
-              onClick={() => setNewDialogOpen(true)}
-              sx={{ borderRadius: 2, px: 2.5 }}
+              onClick={() => {
+                setEditingExpense(null);
+                setExpenseDialogOpen(true);
+              }}
+              sx={{ borderRadius: 2 }}
             >
-              New Todo
+              Expense
             </Button>
           </Box>
+        </Box>
+
+        <Box sx={{ mb: 3 }}>
+          <SummaryCards totalIncome={totalIncome} totalExpense={totalExpense} />
         </Box>
 
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1.4fr 1fr" },
+            gridTemplateColumns: { xs: "1fr", md: "5fr 7fr" },
             gap: 2,
             mb: 3,
           }}
         >
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider" }}>
-            <CompletionRing total={todos.length} completed={counts.DONE} />
-          </Paper>
+          <Box sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider", bgcolor: "background.paper" }}>
+            <CategoryBreakdownChart expenses={expenses} categories={categories} />
+          </Box>
 
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider" }}>
-            <PriorityBreakdown todos={todos} />
-          </Paper>
+          <Box sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider", bgcolor: "background.paper" }}>
+            <DailySpendChart expenses={expenses} month={month} />
+          </Box>
         </Box>
 
+        <Tabs
+          value={tab}
+          onChange={(event, value) => setTab(value)}
+          sx={{ mb: 2, minHeight: 36 }}
+        >
+          <Tab value="expenses" label="Expenses" sx={{ minHeight: 36 }} />
+          <Tab value="income" label="Income" sx={{ minHeight: 36 }} />
+        </Tabs>
+
         {loading ? (
-          <Typography color="text.secondary">Loading todos...</Typography>
+          <Typography color="text.secondary">Loading...</Typography>
+        ) : tab === "expenses" ? (
+          <ExpenseTable
+            expenses={expenses}
+            categories={categories}
+            onEdit={(expense) => {
+              setEditingExpense(expense);
+              setExpenseDialogOpen(true);
+            }}
+            onDelete={handleDeleteExpense}
+          />
         ) : (
-          <TodoTable
-            todos={filteredTodos}
-            onMove={handleMove}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+          <IncomeTable
+            incomes={incomes}
+            onEdit={(income) => {
+              setEditingIncome(income);
+              setIncomeDialogOpen(true);
+            }}
+            onDelete={handleDeleteIncome}
           />
         )}
       </Box>
 
-      <NewTodoDialog
-        open={newDialogOpen}
-        onClose={() => setNewDialogOpen(false)}
-        onTodoCreated={handleTodoCreated}
+      <ExpenseDialog
+        open={expenseDialogOpen}
+        expense={editingExpense}
+        categories={categories}
+        onClose={() => {
+          setExpenseDialogOpen(false);
+          setEditingExpense(null);
+        }}
+        onSubmit={handleExpenseSubmit}
       />
 
-      <EditTodoDialog
-        open={editDialogOpen}
-        todo={editingTodo}
+      <IncomeDialog
+        open={incomeDialogOpen}
+        income={editingIncome}
         onClose={() => {
-          setEditDialogOpen(false);
-          setEditingTodo(null);
+          setIncomeDialogOpen(false);
+          setEditingIncome(null);
         }}
-        onTodoUpdated={handleTodoUpdated}
+        onSubmit={handleIncomeSubmit}
       />
+
+      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)}>
+        <Alert severity="error" onClose={() => setToast(null)} sx={{ width: "100%" }}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
