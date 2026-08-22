@@ -8,6 +8,7 @@ import {
   TableBody,
   TableCell,
   TableContainer,
+  TableFooter,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -63,11 +64,11 @@ const IncomeTable = ({ incomes, onEdit, onDelete }) => {
       elevation={0}
       sx={{ borderRadius: 3, border: 1, borderColor: "divider" }}
     >
-      <Table>
+      <Table size="small">
         <TableHead>
           <TableRow>
             {COLUMNS.map((column) => (
-              <TableCell key={column.id} sx={{ fontWeight: 700 }}>
+              <TableCell key={column.id} sx={{ fontWeight: 700, py: 1 }}>
                 {column.sortable === false ? (
                   column.label
                 ) : (
@@ -84,7 +85,7 @@ const IncomeTable = ({ incomes, onEdit, onDelete }) => {
           </TableRow>
         </TableHead>
 
-        <TableBody>
+        <TableBody sx={{ "& .MuiTableCell-root": { py: 0.75 } }}>
           {sorted.length === 0 ? (
             <TableRow>
               <TableCell colSpan={COLUMNS.length} sx={{ border: 0 }}>
@@ -135,6 +136,26 @@ const IncomeTable = ({ incomes, onEdit, onDelete }) => {
             ))
           )}
         </TableBody>
+
+        {sorted.length > 0 && (
+          <TableFooter>
+            <TableRow>
+              <TableCell colSpan={2} sx={{ borderBottom: 0, py: 1 }}>
+                <Typography variant="caption" color="text.disabled">
+                  {sorted.length} entr{sorted.length === 1 ? "y" : "ies"}
+                </Typography>
+              </TableCell>
+
+              <TableCell sx={{ borderBottom: 0, py: 1 }}>
+                <Typography variant="body2" sx={{ fontWeight: 800, color: "success.main" }}>
+                  {formatMoney(sorted.reduce((sum, income) => sum + income.amount, 0))}
+                </Typography>
+              </TableCell>
+
+              <TableCell sx={{ borderBottom: 0, py: 1 }} />
+            </TableRow>
+          </TableFooter>
+        )}
       </Table>
     </TableContainer>
   );

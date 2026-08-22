@@ -10,6 +10,7 @@ import {
   TableBody,
   TableCell,
   TableContainer,
+  TableFooter,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -98,11 +99,11 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
         elevation={0}
         sx={{ borderRadius: 3, border: 1, borderColor: "divider" }}
       >
-        <Table>
+        <Table size="small">
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (
-                <TableCell key={column.id} sx={{ fontWeight: 700 }}>
+                <TableCell key={column.id} sx={{ fontWeight: 700, py: 1 }}>
                   {column.sortable === false ? (
                     column.label
                   ) : (
@@ -119,7 +120,7 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
             </TableRow>
           </TableHead>
 
-          <TableBody>
+          <TableBody sx={{ "& .MuiTableCell-root": { py: 0.75 } }}>
             {visibleExpenses.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={COLUMNS.length} sx={{ border: 0 }}>
@@ -136,7 +137,7 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
 
                 return (
                   <TableRow key={expense.id} hover>
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    <TableCell sx={{ whiteSpace: "nowrap", py: 0.75 }}>
                       <Typography variant="body2">
                         {new Date(expense.date).toLocaleDateString("en-IN", {
                           day: "2-digit",
@@ -204,6 +205,26 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
               })
             )}
           </TableBody>
+
+          {visibleExpenses.length > 0 && (
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={3} sx={{ borderBottom: 0, py: 1 }}>
+                  <Typography variant="caption" color="text.disabled">
+                    {visibleExpenses.length} expense{visibleExpenses.length === 1 ? "" : "s"}
+                  </Typography>
+                </TableCell>
+
+                <TableCell sx={{ borderBottom: 0, py: 1 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                    {formatMoney(visibleExpenses.reduce((sum, expense) => sum + expense.amount, 0))}
+                  </Typography>
+                </TableCell>
+
+                <TableCell sx={{ borderBottom: 0, py: 1 }} />
+              </TableRow>
+            </TableFooter>
+          )}
         </Table>
       </TableContainer>
     </Box>

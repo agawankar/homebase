@@ -6,7 +6,6 @@ import {
   Button,
   Divider,
   IconButton,
-  Paper,
   TextField,
   Typography,
 } from "@mui/material";
@@ -45,19 +44,11 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
   };
 
   return (
-    <Paper
-      elevation={0}
+    <Box
       sx={{
-        width: SIDEBAR_WIDTH,
-        flexShrink: 0,
-        height: "100vh",
-        position: "sticky",
-        top: 0,
+        height: "100%",
         display: "flex",
         flexDirection: "column",
-        borderRadius: 0,
-        borderRight: 1,
-        borderColor: "divider",
         p: 3,
       }}
     >
@@ -139,7 +130,7 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
         </Box>
       )}
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1, overflowY: "auto" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 1, overflowY: "auto", flex: 1, minHeight: 0 }}>
         {sortedCategories.map((category) => {
           const Icon = iconForCategory(category.name);
           const total = categoryTotals[category.id] || 0;
@@ -196,9 +187,7 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
         })}
       </Box>
 
-      <Box sx={{ flex: 1 }} />
-
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ my: 2 }} />
 
       <Button
         variant="outlined"
@@ -209,7 +198,7 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
       >
         Logout
       </Button>
-    </Paper>
+    </Box>
   );
 };
 

@@ -5,19 +5,22 @@ import AddIcon from "@mui/icons-material/Add";
 
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
-import { currentMonth } from "../utils/money";
+import { currentMonth, daysInMonth, shiftMonth } from "../utils/money";
 
-import Sidebar from "../components/dashboard/Sidebar";
+import AppShell from "../components/dashboard/AppShell";
 import MonthNav from "../components/dashboard/MonthNav";
 import SummaryCards from "../components/dashboard/SummaryCards";
 import CategoryBreakdownChart from "../components/dashboard/CategoryBreakdownChart";
 import DailySpendChart from "../components/dashboard/DailySpendChart";
+import TopExpenses from "../components/dashboard/TopExpenses";
 
 import ExpenseTable from "../components/expenses/ExpenseTable";
 import ExpenseDialog from "../components/expenses/ExpenseDialog";
 
 import IncomeTable from "../components/income/IncomeTable";
 import IncomeDialog from "../components/income/IncomeDialog";
+
+const sumAmounts = (items) => items.reduce((sum, item) => sum + item.amount, 0);
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -28,6 +31,7 @@ const Dashboard = () => {
   const [categories, setCategories] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [incomes, setIncomes] = useState([]);
+  const [prevTotals, setPrevTotals] = useState({ income: null, expense: null });
   const [loading, setLoading] = useState(true);
 
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
@@ -51,13 +55,21 @@ const Dashboard = () => {
     try {
       setLoading(true);
 
-      const [expenseRes, incomeRes] = await Promise.all([
+      const prevMonth = shiftMonth(month, -1);
+
+      const [expenseRes, incomeRes, prevExpenseRes, prevIncomeRes] = await Promise.all([
         api.get("/expenses", { params: { month } }),
         api.get("/incomes", { params: { month } }),
+        api.get("/expenses", { params: { month: prevMonth } }),
+        api.get("/incomes", { params: { month: prevMonth } }),
       ]);
 
       setExpenses(expenseRes.data.data);
       setIncomes(incomeRes.data.data);
+      setPrevTotals({
+        income: sumAmounts(prevIncomeRes.data.data),
+        expense: sumAmounts(prevExpenseRes.data.data),
+      });
     } catch (error) {
       console.error("Failed to load month data:", error);
     } finally {
@@ -153,8 +165,9 @@ const Dashboard = () => {
   // Derived data
   // --------------------------------------------------
 
-  const totalIncome = useMemo(() => incomes.reduce((sum, income) => sum + income.amount, 0), [incomes]);
-  const totalExpense = useMemo(() => expenses.reduce((sum, expense) => sum + expense.amount, 0), [expenses]);
+  const totalIncome = useMemo(() => sumAmounts(incomes), [incomes]);
+  const totalExpense = useMemo(() => sumAmounts(expenses), [expenses]);
+  const avgDaily = useMemo(() => totalExpense / daysInMonth(month), [totalExpense, month]);
 
   const categoryTotals = useMemo(
     () =>
@@ -166,110 +179,142 @@ const Dashboard = () => {
   );
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
-      <Sidebar
-        user={user}
-        categories={categories}
-        categoryTotals={categoryTotals}
-        onAddCategory={handleAddCategory}
-        onDeleteCategory={handleDeleteCategory}
-        onLogout={logout}
-      />
+    <AppShell
+      sidebarProps={{
+        user,
+        categories,
+        categoryTotals,
+        onAddCategory: handleAddCategory,
+        onDeleteCategory: handleDeleteCategory,
+        onLogout: logout,
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 3,
+          gap: 2,
+          flexWrap: "wrap",
+        }}
+      >
+        <MonthNav month={month} onChange={setMonth} />
 
-      <Box sx={{ flex: 1, p: 4, minWidth: 0 }}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            mb: 3,
-            gap: 2,
-            flexWrap: "wrap",
-          }}
-        >
-          <MonthNav month={month} onChange={setMonth} />
+        <Box sx={{ display: "flex", gap: 1.5 }}>
+          <Button
+            variant="outlined"
+            color="success"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setEditingIncome(null);
+              setIncomeDialogOpen(true);
+            }}
+            sx={{ borderRadius: 2 }}
+          >
+            Income
+          </Button>
 
-          <Box sx={{ display: "flex", gap: 1.5 }}>
-            <Button
-              variant="outlined"
-              color="success"
-              startIcon={<AddIcon />}
-              onClick={() => {
-                setEditingIncome(null);
-                setIncomeDialogOpen(true);
-              }}
-              sx={{ borderRadius: 2 }}
-            >
-              Income
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => {
-                setEditingExpense(null);
-                setExpenseDialogOpen(true);
-              }}
-              sx={{ borderRadius: 2 }}
-            >
-              Expense
-            </Button>
-          </Box>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setEditingExpense(null);
+              setExpenseDialogOpen(true);
+            }}
+            sx={{ borderRadius: 2 }}
+          >
+            Expense
+          </Button>
         </Box>
+      </Box>
 
-        <Box sx={{ mb: 3 }}>
-          <SummaryCards totalIncome={totalIncome} totalExpense={totalExpense} />
-        </Box>
+      <Box sx={{ mb: 2 }}>
+        <SummaryCards
+          totalIncome={totalIncome}
+          totalExpense={totalExpense}
+          prevIncome={prevTotals.income}
+          prevExpense={prevTotals.expense}
+          avgDaily={avgDaily}
+        />
+      </Box>
 
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "5fr 7fr" },
-            gap: 2,
-            mb: 3,
-          }}
-        >
-          <Box sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider", bgcolor: "background.paper" }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "5fr 7fr" },
+          gap: 2,
+          mb: 2,
+          alignItems: "stretch",
+        }}
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Box
+            sx={{
+              p: 2.5,
+              borderRadius: 3,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+            }}
+          >
             <CategoryBreakdownChart expenses={expenses} categories={categories} />
           </Box>
 
-          <Box sx={{ p: 3, borderRadius: 3, border: 1, borderColor: "divider", bgcolor: "background.paper" }}>
-            <DailySpendChart expenses={expenses} month={month} />
+          <Box
+            sx={{
+              p: 2.5,
+              borderRadius: 3,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              flex: 1,
+            }}
+          >
+            <TopExpenses expenses={expenses} />
           </Box>
         </Box>
 
-        <Tabs
-          value={tab}
-          onChange={(event, value) => setTab(value)}
-          sx={{ mb: 2, minHeight: 36 }}
+        <Box
+          sx={{
+            p: 2.5,
+            borderRadius: 3,
+            border: 1,
+            borderColor: "divider",
+            bgcolor: "background.paper",
+          }}
         >
-          <Tab value="expenses" label="Expenses" sx={{ minHeight: 36 }} />
-          <Tab value="income" label="Income" sx={{ minHeight: 36 }} />
-        </Tabs>
-
-        {loading ? (
-          <Typography color="text.secondary">Loading...</Typography>
-        ) : tab === "expenses" ? (
-          <ExpenseTable
-            expenses={expenses}
-            categories={categories}
-            onEdit={(expense) => {
-              setEditingExpense(expense);
-              setExpenseDialogOpen(true);
-            }}
-            onDelete={handleDeleteExpense}
-          />
-        ) : (
-          <IncomeTable
-            incomes={incomes}
-            onEdit={(income) => {
-              setEditingIncome(income);
-              setIncomeDialogOpen(true);
-            }}
-            onDelete={handleDeleteIncome}
-          />
-        )}
+          <DailySpendChart expenses={expenses} month={month} />
+        </Box>
       </Box>
+
+      <Tabs value={tab} onChange={(event, value) => setTab(value)} sx={{ mb: 1.5, minHeight: 36 }}>
+        <Tab value="expenses" label="Expenses" sx={{ minHeight: 36 }} />
+        <Tab value="income" label="Income" sx={{ minHeight: 36 }} />
+      </Tabs>
+
+      {loading ? (
+        <Typography color="text.secondary">Loading...</Typography>
+      ) : tab === "expenses" ? (
+        <ExpenseTable
+          expenses={expenses}
+          categories={categories}
+          onEdit={(expense) => {
+            setEditingExpense(expense);
+            setExpenseDialogOpen(true);
+          }}
+          onDelete={handleDeleteExpense}
+        />
+      ) : (
+        <IncomeTable
+          incomes={incomes}
+          onEdit={(income) => {
+            setEditingIncome(income);
+            setIncomeDialogOpen(true);
+          }}
+          onDelete={handleDeleteIncome}
+        />
+      )}
 
       <ExpenseDialog
         open={expenseDialogOpen}
@@ -297,7 +342,7 @@ const Dashboard = () => {
           {toast}
         </Alert>
       </Snackbar>
-    </Box>
+    </AppShell>
   );
 };
 

@@ -5,6 +5,8 @@ import { Box, Typography } from "@mui/material";
 import { categoricalPalette, chartTokens } from "../../theme";
 import { daysInMonth, formatMoney, monthLabel } from "../../utils/money";
 
+const CHART_HEIGHT = 160;
+
 const DailySpendChart = ({ expenses, month }) => {
   const [hoverDay, setHoverDay] = useState(null);
 
@@ -16,11 +18,14 @@ const DailySpendChart = ({ expenses, month }) => {
     return acc;
   }, {});
 
-  const max = Math.max(1, ...Object.values(totalsByDay));
-  const barColor = categoricalPalette[0];
+  const values = Object.values(totalsByDay);
+  const max = Math.max(1, ...values);
+  const avg = values.length > 0 ? expenses.reduce((sum, e) => sum + e.amount, 0) / total : 0;
+  const avgPct = Math.min(100, (avg / max) * 100);
 
-  const activeDay = hoverDay ?? null;
-  const activeAmount = activeDay ? totalsByDay[activeDay] || 0 : null;
+  const barColor = categoricalPalette[0];
+  const hoverAmount = hoverDay ? totalsByDay[hoverDay] || 0 : null;
+  const tooltipLeftPct = hoverDay ? ((hoverDay - 0.5) / total) * 100 : 0;
 
   return (
     <Box>
@@ -29,40 +34,78 @@ const DailySpendChart = ({ expenses, month }) => {
           Daily spend — {monthLabel(month)}
         </Typography>
 
-        <Typography variant="body2" sx={{ fontWeight: 700, minHeight: 20 }}>
-          {activeDay ? `Day ${activeDay} · ${formatMoney(activeAmount)}` : ""}
+        <Typography variant="caption" color="text.disabled">
+          Avg {formatMoney(avg)}/day
         </Typography>
       </Box>
 
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "flex-end",
-          gap: "2px",
-          height: 120,
-        }}
-        onMouseLeave={() => setHoverDay(null)}
-      >
-        {Array.from({ length: total }, (_, index) => index + 1).map((day) => {
-          const amount = totalsByDay[day] || 0;
-          const heightPct = Math.max(2, (amount / max) * 100);
+      <Box sx={{ position: "relative", pt: 4 }}>
+        {hoverDay && (
+          <Box
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: `${tooltipLeftPct}%`,
+              transform: "translateX(-50%)",
+              bgcolor: "text.primary",
+              color: "background.paper",
+              px: 1,
+              py: 0.5,
+              borderRadius: 1.5,
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+              zIndex: 1,
+            }}
+          >
+            <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              {monthLabel(month).split(" ")[0]} {hoverDay} · {formatMoney(hoverAmount)}
+            </Typography>
+          </Box>
+        )}
 
-          return (
-            <Box
-              key={day}
-              onMouseEnter={() => setHoverDay(day)}
-              sx={{
-                flex: 1,
-                height: `${heightPct}%`,
-                bgcolor: hoverDay === day ? barColor : amount > 0 ? barColor : chartTokens.track,
-                opacity: hoverDay === day ? 1 : amount > 0 ? 0.85 : 1,
-                borderRadius: "3px 3px 0 0",
-                cursor: "default",
-                transition: "opacity 0.1s",
-              }}
-            />
-          );
-        })}
+        <Box
+          sx={{
+            position: "relative",
+            display: "flex",
+            alignItems: "flex-end",
+            gap: "2px",
+            height: CHART_HEIGHT,
+          }}
+          onMouseLeave={() => setHoverDay(null)}
+        >
+          <Box
+            sx={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: `${avgPct}%`,
+              borderTop: "1px dashed",
+              borderColor: "text.disabled",
+              opacity: 0.5,
+            }}
+          />
+
+          {Array.from({ length: total }, (_, index) => index + 1).map((day) => {
+            const amount = totalsByDay[day] || 0;
+            const heightPct = Math.max(2, (amount / max) * 100);
+
+            return (
+              <Box
+                key={day}
+                onMouseEnter={() => setHoverDay(day)}
+                sx={{
+                  flex: 1,
+                  height: `${heightPct}%`,
+                  bgcolor: hoverDay === day ? barColor : amount > 0 ? barColor : chartTokens.track,
+                  opacity: hoverDay === day ? 1 : amount > 0 ? 0.85 : 1,
+                  borderRadius: "3px 3px 0 0",
+                  cursor: "default",
+                  transition: "opacity 0.1s",
+                }}
+              />
+            );
+          })}
+        </Box>
       </Box>
 
       <Box sx={{ display: "flex", justifyContent: "space-between", mt: 0.5 }}>
