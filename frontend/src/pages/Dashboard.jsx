@@ -9,6 +9,8 @@ import { currentMonth, daysInMonth, shiftMonth } from "../utils/money";
 
 import AppShell from "../components/dashboard/AppShell";
 import MonthNav from "../components/dashboard/MonthNav";
+import InsightBanner from "../components/dashboard/InsightBanner";
+import SafeToSpendGauge from "../components/dashboard/SafeToSpendGauge";
 import SummaryCards from "../components/dashboard/SummaryCards";
 import CategoryBreakdownChart from "../components/dashboard/CategoryBreakdownChart";
 import DailySpendChart from "../components/dashboard/DailySpendChart";
@@ -239,7 +241,19 @@ const Dashboard = () => {
           },
         }}
       >
-        <Box sx={{ mb: 2 }}>
+        <InsightBanner totalIncome={totalIncome} totalExpense={totalExpense} />
+
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "auto 1fr" },
+            gap: 2,
+            mb: 2,
+            alignItems: "stretch",
+          }}
+        >
+          <SafeToSpendGauge totalIncome={totalIncome} totalExpense={totalExpense} month={month} />
+
           <SummaryCards
             totalIncome={totalIncome}
             totalExpense={totalExpense}

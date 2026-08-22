@@ -2,7 +2,6 @@ import { Avatar, Box, Paper, Typography } from "@mui/material";
 
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TrendingDownIcon from "@mui/icons-material/TrendingDown";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import CalendarViewDayIcon from "@mui/icons-material/CalendarViewDay";
 
 import TrendChip from "./TrendChip";
@@ -16,7 +15,7 @@ const Card = ({ icon, label, value, tone, trend }) => {
     <Paper
       elevation={0}
       sx={{
-        flex: "1 1 200px",
+        flex: 1,
         p: 2.5,
         borderRadius: 3,
         border: 1,
@@ -46,11 +45,8 @@ const Card = ({ icon, label, value, tone, trend }) => {
 };
 
 const SummaryCards = ({ totalIncome, totalExpense, prevIncome, prevExpense, avgDaily }) => {
-  const balance = totalIncome - totalExpense;
-  const prevBalance = prevIncome !== null && prevExpense !== null ? prevIncome - prevExpense : null;
-
   return (
-    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}>
       <Card
         icon={<TrendingUpIcon />}
         label="Income"
@@ -65,14 +61,6 @@ const SummaryCards = ({ totalIncome, totalExpense, prevIncome, prevExpense, avgD
         value={totalExpense}
         tone="error"
         trend={<TrendChip current={totalExpense} previous={prevExpense} goodDirection="down" />}
-      />
-
-      <Card
-        icon={<AccountBalanceWalletIcon />}
-        label="Balance"
-        value={balance}
-        tone={balance >= 0 ? "success" : "error"}
-        trend={<TrendChip current={balance} previous={prevBalance} goodDirection="up" />}
       />
 
       <Card

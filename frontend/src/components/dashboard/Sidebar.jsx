@@ -165,9 +165,9 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
             >
               <Box
                 sx={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: "50%",
+                  width: 28,
+                  height: 28,
+                  borderRadius: "9px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

@@ -28,9 +28,9 @@ const TopExpenses = ({ expenses }) => {
               <Box key={expense.id} sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
                 <Box
                   sx={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: "50%",
+                    width: 30,
+                    height: 30,
+                    borderRadius: "10px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",

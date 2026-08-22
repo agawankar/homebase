@@ -1,6 +1,7 @@
 import { Box, Typography, useTheme } from "@mui/material";
 
 import { categoricalPalette, chartTokens } from "../../theme";
+import { iconForCategory } from "../../utils/categoryIcons";
 import { formatMoney } from "../../utils/money";
 
 const MAX_SLOTS = 6;
@@ -132,32 +133,56 @@ const CategoryBreakdownChart = ({ expenses, categories }) => {
             </Box>
           </Box>
 
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, flex: 1, minWidth: 180 }}>
-            {segments.map((segment) => (
-              <Box key={segment.id} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Box
-                  sx={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    bgcolor: segment.color,
-                    flexShrink: 0,
-                  }}
-                />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1, flex: 1, minWidth: 200 }}>
+            {segments.map((segment) => {
+              const Icon = iconForCategory(segment.id === "other" ? null : segment.name);
 
-                <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1 }} title={segment.name}>
-                  {segment.name}
-                </Typography>
+              return (
+                <Box key={segment.id} sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                  <Box
+                    sx={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: "10px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      bgcolor: `${segment.color}1f`,
+                      color: segment.color,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icon sx={{ fontSize: 16 }} />
+                  </Box>
 
-                <Typography variant="caption" color="text.disabled" sx={{ width: 32, textAlign: "right" }}>
-                  {segment.share.toFixed(0)}%
-                </Typography>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="body2" noWrap title={segment.name}>
+                      {segment.name}
+                    </Typography>
 
-                <Typography variant="body2" sx={{ width: 80, textAlign: "right", fontWeight: 700 }}>
-                  {formatMoney(segment.total)}
-                </Typography>
-              </Box>
-            ))}
+                    <Box
+                      sx={{
+                        mt: 0.4,
+                        height: 3,
+                        borderRadius: 999,
+                        width: `${Math.max(6, segment.share)}%`,
+                        maxWidth: "100%",
+                        bgcolor: segment.color,
+                        opacity: 0.6,
+                      }}
+                    />
+                  </Box>
+
+                  <Typography variant="caption" color="text.disabled" sx={{ width: 32, textAlign: "right", flexShrink: 0 }}>
+                    {segment.share.toFixed(0)}%
+                  </Typography>
+
+                  <Typography variant="body2" sx={{ width: 80, textAlign: "right", fontWeight: 700, flexShrink: 0 }}>
+                    {formatMoney(segment.total)}
+                  </Typography>
+                </Box>
+              );
+            })}
           </Box>
         </Box>
       )}
