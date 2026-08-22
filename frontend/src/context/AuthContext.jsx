@@ -44,6 +44,34 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  const loginAsGuest = async () => {
+    const response = await api.post("/auth/guest");
+
+    const { token, user } = response.data.data;
+
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+
+    setUser(user);
+
+    return user;
+  };
+
+  const resetPassword = async (email, newPassword) => {
+    const response = await api.post("/auth/reset-password", { email, newPassword });
+
+    return response.data;
+  };
+
+  const changePassword = async (currentPassword, newPassword) => {
+    const response = await api.post("/auth/change-password", {
+      currentPassword,
+      newPassword,
+    });
+
+    return response.data;
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -58,6 +86,9 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         register,
+        loginAsGuest,
+        resetPassword,
+        changePassword,
         logout,
       }}
     >

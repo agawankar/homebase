@@ -4,8 +4,10 @@ import {
   Avatar,
   Box,
   Button,
-  Divider,
   IconButton,
+  ListItemIcon,
+  Menu,
+  MenuItem,
   TextField,
   Typography,
   useTheme,
@@ -18,11 +20,14 @@ import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import LockResetIcon from "@mui/icons-material/LockReset";
 
 import { colorForCategory } from "../../theme";
 import { useColorMode } from "../../context/ColorModeContext";
 import { iconForCategory } from "../../utils/categoryIcons";
 import { formatMoney } from "../../utils/money";
+import ChangePasswordDialog from "../auth/ChangePasswordDialog";
 
 const SIDEBAR_WIDTH = 288;
 
@@ -31,6 +36,8 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
   const { toggleMode } = useColorMode();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
+  const [accountAnchor, setAccountAnchor] = useState(null);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const sortedCategories = [...categories].sort(
     (a, b) => (categoryTotals[b.id] || 0) - (categoryTotals[a.id] || 0),
@@ -88,6 +95,8 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
       </Box>
 
       <Box
+        component="button"
+        onClick={(event) => setAccountAnchor(event.currentTarget)}
         sx={{
           display: "flex",
           alignItems: "center",
@@ -96,13 +105,20 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
           borderRadius: 3,
           bgcolor: "action.hover",
           mb: 3,
+          border: 0,
+          cursor: "pointer",
+          font: "inherit",
+          textAlign: "left",
+          color: "inherit",
+          transition: "background-color 0.15s",
+          "&:hover": { bgcolor: "action.selected" },
         }}
       >
         <Avatar sx={{ bgcolor: "primary.main", fontWeight: 700 }}>
           {user?.name?.[0]?.toUpperCase() || "U"}
         </Avatar>
 
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }} noWrap>
             {user?.name || "User"}
           </Typography>
@@ -111,7 +127,42 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
             {user?.email}
           </Typography>
         </Box>
+
+        <ExpandMoreIcon fontSize="small" sx={{ color: "text.disabled", flexShrink: 0 }} />
       </Box>
+
+      <Menu
+        anchorEl={accountAnchor}
+        open={Boolean(accountAnchor)}
+        onClose={() => setAccountAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+      >
+        <MenuItem
+          onClick={() => {
+            setChangePasswordOpen(true);
+            setAccountAnchor(null);
+          }}
+        >
+          <ListItemIcon>
+            <LockResetIcon fontSize="small" />
+          </ListItemIcon>
+          Change password
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            setAccountAnchor(null);
+            onLogout();
+          }}
+        >
+          <ListItemIcon>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          Logout
+        </MenuItem>
+      </Menu>
+
+      <ChangePasswordDialog open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
 
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <Typography
@@ -200,18 +251,6 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
           );
         })}
       </Box>
-
-      <Divider sx={{ my: 2 }} />
-
-      <Button
-        variant="outlined"
-        color="inherit"
-        onClick={onLogout}
-        startIcon={<LogoutIcon />}
-        sx={{ justifyContent: "flex-start" }}
-      >
-        Logout
-      </Button>
     </Box>
   );
 };

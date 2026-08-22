@@ -6,6 +6,7 @@ import {
   IconButton,
   MenuItem,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -16,6 +17,7 @@ import {
   TableSortLabel,
   TextField,
   Typography,
+  useMediaQuery,
   useTheme,
 } from "@mui/material";
 
@@ -49,7 +51,9 @@ const getSortValue = (expense, field) => {
 };
 
 const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
-  const mode = useTheme().palette.mode;
+  const theme = useTheme();
+  const mode = theme.palette.mode;
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [sort, setSort] = useState({ field: "date", direction: "desc" });
 
@@ -76,25 +80,119 @@ const ExpenseTable = ({ expenses, categories, onEdit, onDelete }) => {
     });
   }, [expenses, categoryFilter, sort]);
 
+  const categoryFilterField = (
+    <TextField
+      select
+      size="small"
+      value={categoryFilter}
+      onChange={(event) => setCategoryFilter(event.target.value)}
+      sx={{ minWidth: 200 }}
+    >
+      <MenuItem value="ALL">All categories</MenuItem>
+
+      {categories.map((category) => (
+        <MenuItem key={category.id} value={category.id}>
+          {category.name}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+
+  if (isMobile) {
+    return (
+      <Box>
+        <Box sx={{ mb: 2 }}>{categoryFilterField}</Box>
+
+        {visibleExpenses.length === 0 ? (
+          <Paper
+            elevation={0}
+            sx={{ borderRadius: 3, border: 1, borderColor: "divider", py: 6, textAlign: "center", color: "text.disabled" }}
+          >
+            <InboxIcon sx={{ fontSize: 32, mb: 1 }} />
+            <Typography variant="body2">No expenses found</Typography>
+          </Paper>
+        ) : (
+          <Stack gap={1.5}>
+            {visibleExpenses.map((expense) => {
+              const Icon = iconForCategory(expense.category?.name);
+              const color = colorForCategory(expense.categoryId, mode);
+
+              return (
+                <Paper
+                  key={expense.id}
+                  elevation={0}
+                  sx={{ borderRadius: 3, border: 1, borderColor: "divider", p: 2 }}
+                >
+                  <Stack direction="row" alignItems="flex-start" gap={1.5}>
+                    <Box
+                      sx={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: "10px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        bgcolor: `${color}1f`,
+                        color,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Icon sx={{ fontSize: 18 }} />
+                    </Box>
+
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                          {expense.category?.name || "Unknown"}
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                          {formatMoney(expense.amount)}
+                        </Typography>
+                      </Stack>
+
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        {new Date(expense.date).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        })}
+                        {expense.note ? ` · ${expense.note}` : ""}
+                      </Typography>
+                    </Box>
+                  </Stack>
+
+                  <Stack direction="row" justifyContent="flex-end" gap={0.5} sx={{ mt: 1 }}>
+                    <IconButton size="small" onClick={() => onEdit(expense)} aria-label="Edit expense">
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      size="small"
+                      color="error"
+                      onClick={() => onDelete(expense.id)}
+                      aria-label="Delete expense"
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Stack>
+                </Paper>
+              );
+            })}
+
+            <Typography variant="caption" color="text.disabled" sx={{ textAlign: "center", py: 1 }}>
+              {visibleExpenses.length} expense{visibleExpenses.length === 1 ? "" : "s"} · Total{" "}
+              {formatMoney(visibleExpenses.reduce((sum, expense) => sum + expense.amount, 0))}
+            </Typography>
+          </Stack>
+        )}
+      </Box>
+    );
+  }
+
   return (
     <Box>
-      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
-        <TextField
-          select
-          size="small"
-          value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          sx={{ minWidth: 200 }}
-        >
-          <MenuItem value="ALL">All categories</MenuItem>
-
-          {categories.map((category) => (
-            <MenuItem key={category.id} value={category.id}>
-              {category.name}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Box>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>{categoryFilterField}</Box>
 
       <TableContainer
         component={Paper}

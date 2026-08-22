@@ -4,6 +4,7 @@ import {
   Box,
   IconButton,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -13,6 +14,8 @@ import {
   TableRow,
   TableSortLabel,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -36,6 +39,8 @@ const getSortValue = (income, field) => {
 };
 
 const IncomeTable = ({ incomes, onEdit, onDelete }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [sort, setSort] = useState({ field: "date", direction: "desc" });
 
   const handleSort = (field) => {
@@ -57,6 +62,72 @@ const IncomeTable = ({ incomes, onEdit, onDelete }) => {
       }),
     [incomes, sort],
   );
+
+  if (isMobile) {
+    return (
+      <Box>
+        {sorted.length === 0 ? (
+          <Paper
+            elevation={0}
+            sx={{ borderRadius: 3, border: 1, borderColor: "divider", py: 6, textAlign: "center", color: "text.disabled" }}
+          >
+            <InboxIcon sx={{ fontSize: 32, mb: 1 }} />
+            <Typography variant="body2">No income recorded</Typography>
+          </Paper>
+        ) : (
+          <Stack gap={1.5}>
+            {sorted.map((income) => (
+              <Paper
+                key={income.id}
+                elevation={0}
+                sx={{ borderRadius: 3, border: 1, borderColor: "divider", p: 2 }}
+              >
+                <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
+                  <Box>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                      {income.source}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {new Date(income.date).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </Typography>
+                  </Box>
+
+                  <Typography variant="body2" sx={{ fontWeight: 800, color: "success.main" }}>
+                    {formatMoney(income.amount)}
+                  </Typography>
+                </Stack>
+
+                <Stack direction="row" justifyContent="flex-end" gap={0.5} sx={{ mt: 1 }}>
+                  <IconButton size="small" onClick={() => onEdit(income)} aria-label="Edit income">
+                    <EditIcon fontSize="small" />
+                  </IconButton>
+
+                  <IconButton
+                    size="small"
+                    color="error"
+                    onClick={() => onDelete(income.id)}
+                    aria-label="Delete income"
+                  >
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              </Paper>
+            ))}
+
+            <Typography variant="caption" color="text.disabled" sx={{ textAlign: "center", py: 1 }}>
+              {sorted.length} entr{sorted.length === 1 ? "y" : "ies"} · Total{" "}
+              {formatMoney(sorted.reduce((sum, income) => sum + income.amount, 0))}
+            </Typography>
+          </Stack>
+        )}
+      </Box>
+    );
+  }
 
   return (
     <TableContainer

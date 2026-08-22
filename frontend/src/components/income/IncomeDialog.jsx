@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  useMediaQuery,
+} from "@mui/material";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 const emptyForm = () => ({ source: "", amount: "", date: today() });
 
 const IncomeDialog = ({ open, income, onClose, onSubmit }) => {
+  const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [form, setForm] = useState(emptyForm());
   const [loading, setLoading] = useState(false);
 
@@ -47,7 +56,13 @@ const IncomeDialog = ({ open, income, onClose, onSubmit }) => {
   };
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth="sm">
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth="sm"
+      fullScreen={fullScreen}
+    >
       <DialogTitle>{income ? "Edit income" : "Add income"}</DialogTitle>
 
       <DialogContent>

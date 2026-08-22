@@ -8,6 +8,7 @@ import {
   DialogTitle,
   MenuItem,
   TextField,
+  useMediaQuery,
 } from "@mui/material";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -20,6 +21,7 @@ const emptyForm = (categories) => ({
 });
 
 const ExpenseDialog = ({ open, expense, categories, onClose, onSubmit }) => {
+  const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [form, setForm] = useState(emptyForm(categories));
   const [loading, setLoading] = useState(false);
 
@@ -66,7 +68,13 @@ const ExpenseDialog = ({ open, expense, categories, onClose, onSubmit }) => {
   };
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth="sm">
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth="sm"
+      fullScreen={fullScreen}
+    >
       <DialogTitle>{expense ? "Edit expense" : "Add expense"}</DialogTitle>
 
       <DialogContent>
