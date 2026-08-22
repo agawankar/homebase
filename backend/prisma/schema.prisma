@@ -19,16 +19,47 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  todos Todo[]
+  categories Category[]
+  incomes    Income[]
+  expenses   Expense[]
 }
 
-model Todo {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String?
-  status      String   @default("TODO")
-  priority    String   @default("MEDIUM")
-  dueDate     DateTime?
+model Category {
+  id       Int     @id @default(autoincrement())
+  name     String
+  isPreset Boolean @default(false)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  expenses Expense[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+model Income {
+  id     Int      @id @default(autoincrement())
+  source String
+  amount Float
+  date   DateTime
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Expense {
+  id     Int      @id @default(autoincrement())
+  note   String?
+  amount Float
+  date   DateTime
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)

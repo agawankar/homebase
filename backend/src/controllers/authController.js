@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../config/database");
+const { PRESET_CATEGORIES } = require("../constants/categories");
 
 const register = async (req, res) => {
   try {
@@ -34,6 +35,14 @@ const register = async (req, res) => {
         email,
         password: hashedPassword,
       },
+    });
+
+    await prisma.category.createMany({
+      data: PRESET_CATEGORIES.map((name) => ({
+        name,
+        isPreset: true,
+        userId: user.id,
+      })),
     });
 
     res.status(201).json({
