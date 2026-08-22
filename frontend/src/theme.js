@@ -48,14 +48,18 @@ export const colorForCategory = (id, mode = "light") => {
 
 export const chartTokens = (mode = "light") => CHART_TOKENS[mode] || CHART_TOKENS.light;
 
+// Brand accent — a bright lime used sparingly for highlights, badges and
+// CTAs on dark surfaces. Never used for chart/category data encoding.
+export const accentColor = "#c6ff3d";
+
 const LIGHT_TOKENS = {
-  background: { default: "#f4f2fb", paper: "#fcfcfb" },
+  background: { default: "#f7f7f5", paper: "#ffffff" },
   text: { primary: "#0b0b0b", secondary: "#52514e" },
   divider: "rgba(11,11,11,0.10)",
 };
 
 const DARK_TOKENS = {
-  background: { default: "#121115", paper: "#1a1a19" },
+  background: { default: "#0d0d0d", paper: "#1a1a19" },
   text: { primary: "#ffffff", secondary: "#c3c2b7" },
   divider: "rgba(255,255,255,0.10)",
 };
@@ -66,14 +70,16 @@ export const getTheme = (mode = "light") => {
   return createTheme({
     palette: {
       mode,
-      primary: {
-        main: mode === "dark" ? "#8a7bd1" : "#4a3aa7",
-        light: "#6f5cc9",
-        dark: "#362b7a",
-        contrastText: "#ffffff",
-      },
+      // Primary CTAs are near-black pills on light surfaces, near-white
+      // pills on dark surfaces — matches the reference's alternating
+      // black/white sections rather than a single fixed brand hue.
+      primary:
+        mode === "dark"
+          ? { main: "#f2f2f0", light: "#ffffff", dark: "#c9c9c7", contrastText: "#101010" }
+          : { main: "#15161a", light: "#3a3b40", dark: "#000000", contrastText: "#ffffff" },
       secondary: {
-        main: "#1baf7a",
+        main: accentColor,
+        contrastText: "#101010",
       },
       success: {
         main: moneyColors.income,
@@ -114,6 +120,14 @@ export const getTheme = (mode = "light") => {
         styleOverrides: {
           root: {
             textTransform: "none",
+            fontWeight: 600,
+            borderRadius: 999,
+          },
+        },
+      },
+      MuiChip: {
+        styleOverrides: {
+          root: {
             fontWeight: 600,
           },
         },
