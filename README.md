@@ -14,22 +14,9 @@ A household hub for managing shared expenses, income, family budgets, and todos 
 ## Prerequisites
 
 - Node.js 20+
-- PostgreSQL 16+ (running locally), **or** Docker + Docker Compose if you'd rather not install Postgres yourself
+- PostgreSQL 16+ (running locally)
 
-## Option A: Run everything with Docker Compose
-
-This builds and runs the database, backend, and frontend (served behind nginx, which proxies `/api` to the backend) in one go.
-
-```bash
-docker compose up --build
-```
-
-- App: http://localhost:5173
-- The Postgres data persists in a named volume (`db_data`) between restarts.
-
-Override defaults via environment variables if needed (see `docker-compose.yml`): `POSTGRES_PASSWORD`, `JWT_SECRET`.
-
-## Option B: Run locally for development
+## Setup
 
 ### 1. Database
 
