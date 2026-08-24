@@ -5,6 +5,8 @@ const authRoutes = require("./routes/authRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const incomeRoutes = require("./routes/incomeRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
+const familyRoutes = require("./routes/familyRoutes");
+const todoRoutes = require("./routes/todoRoutes");
 
 const app = express();
 
@@ -22,5 +24,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/incomes", incomeRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/family", familyRoutes);
+app.use("/api/todos", todoRoutes);
 
 module.exports = app;

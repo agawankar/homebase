@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import {
   Avatar,
@@ -22,18 +23,31 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import LockResetIcon from "@mui/icons-material/LockReset";
+import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
+import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
+import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 
 import { colorForCategory } from "../../theme";
-import { useColorMode } from "../../context/ColorModeContext";
+import { useColorMode } from "../../hooks/useColorMode";
 import { iconForCategory } from "../../utils/categoryIcons";
 import { formatMoney } from "../../utils/money";
 import ChangePasswordDialog from "../auth/ChangePasswordDialog";
 
 const SIDEBAR_WIDTH = 288;
 
+const NAV_ITEMS = [
+  { label: "Home", to: "/dashboard", icon: HomeRoundedIcon, end: true },
+  { label: "Insights", to: "/dashboard/insights", icon: InsightsRoundedIcon },
+  { label: "Calendar", to: "/dashboard/calendar", icon: CalendarMonthRoundedIcon },
+  { label: "Family", to: "/dashboard/family", icon: GroupsRoundedIcon },
+];
+
 const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCategory, onLogout }) => {
   const mode = useTheme().palette.mode;
   const { toggleMode } = useColorMode();
+  const location = useLocation();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [accountAnchor, setAccountAnchor] = useState(null);
@@ -85,6 +99,10 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
           Spendly
         </Typography>
 
+        <IconButton size="small" component={Link} to="/" aria-label="Switch app">
+          <AppsRoundedIcon fontSize="small" />
+        </IconButton>
+
         <IconButton
           size="small"
           onClick={toggleMode}
@@ -92,6 +110,40 @@ const Sidebar = ({ user, categories, categoryTotals, onAddCategory, onDeleteCate
         >
           {mode === "dark" ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
         </IconButton>
+      </Box>
+
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 3 }}>
+        {NAV_ITEMS.map((item) => {
+          const isActive = item.end
+            ? location.pathname === item.to
+            : location.pathname.startsWith(item.to);
+
+          return (
+            <Box
+              key={item.to}
+              component={Link}
+              to={item.to}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                px: 1.5,
+                py: 1,
+                borderRadius: 2.5,
+                textDecoration: "none",
+                fontWeight: 600,
+                fontSize: 14,
+                transition: "background-color 0.15s, color 0.15s",
+                bgcolor: isActive ? "secondary.main" : "transparent",
+                color: isActive ? "secondary.contrastText" : "text.secondary",
+                "&:hover": { bgcolor: isActive ? "secondary.main" : "action.hover" },
+              }}
+            >
+              <item.icon fontSize="small" />
+              {item.label}
+            </Box>
+          );
+        })}
       </Box>
 
       <Box

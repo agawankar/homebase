@@ -1,9 +1,9 @@
 const prisma = require("../config/database");
-const { getMonthRange } = require("../utils/month");
+const { getDateRange } = require("../utils/month");
 
 const getExpenses = async (req, res) => {
   try {
-    const { start, end } = getMonthRange(req.query.month);
+    const { start, end } = getDateRange(req.query);
 
     const expenses = await prisma.expense.findMany({
       where: {

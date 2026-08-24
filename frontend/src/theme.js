@@ -37,7 +37,8 @@ const CHART_TOKENS = {
   dark: { track: "#2c2c2a", muted: "#898781" },
 };
 
-export const categoricalPalette = (mode = "light") => CATEGORICAL[mode] || CATEGORICAL.light;
+export const categoricalPalette = (mode = "light") =>
+  CATEGORICAL[mode] || CATEGORICAL.light;
 
 // Deterministic, stable color per category id — used for chips/accents
 // outside of ranked charts (which assign color by rank instead)
@@ -46,11 +47,33 @@ export const colorForCategory = (id, mode = "light") => {
   return palette[Math.abs(Number(id)) % palette.length];
 };
 
-export const chartTokens = (mode = "light") => CHART_TOKENS[mode] || CHART_TOKENS.light;
+export const chartTokens = (mode = "light") =>
+  CHART_TOKENS[mode] || CHART_TOKENS.light;
 
 // Brand accent — a bright lime used sparingly for highlights, badges and
 // CTAs on dark surfaces. Never used for chart/category data encoding.
 export const accentColor = "#c6ff3d";
+
+// Fixed status colors for the Todo app's kanban stages — same on both
+// surfaces, never reused as series colors
+export const stageColors = {
+  TODO: "#2a78d6",
+  IN_PROGRESS: "#eb6834",
+  DONE: moneyColors.income,
+};
+
+export const stageLabels = {
+  TODO: "To Do",
+  IN_PROGRESS: "In Progress",
+  DONE: "Done",
+};
+
+// Priority severity colors, shared by chips and the priority chart
+export const priorityColors = {
+  LOW: moneyColors.income,
+  MEDIUM: "#fab219",
+  HIGH: moneyColors.expense,
+};
 
 const LIGHT_TOKENS = {
   background: { default: "#f7f7f5", paper: "#ffffff" },
@@ -75,8 +98,18 @@ export const getTheme = (mode = "light") => {
       // black/white sections rather than a single fixed brand hue.
       primary:
         mode === "dark"
-          ? { main: "#f2f2f0", light: "#ffffff", dark: "#c9c9c7", contrastText: "#101010" }
-          : { main: "#15161a", light: "#3a3b40", dark: "#000000", contrastText: "#ffffff" },
+          ? {
+              main: "#f2f2f0",
+              light: "#ffffff",
+              dark: "#c9c9c7",
+              contrastText: "#101010",
+            }
+          : {
+              main: "#15161a",
+              light: "#3a3b40",
+              dark: "#000000",
+              contrastText: "#ffffff",
+            },
       secondary: {
         main: accentColor,
         contrastText: "#101010",

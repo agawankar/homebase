@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-12345}
-      POSTGRES_DB: todo_app
+      POSTGRES_DB: homebase
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
@@ -23,12 +23,15 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-12345}@db:5432/todo_app
-      JWT_SECRET: ${JWT_SECRET:-todo-app-super-secret-key}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-12345}@db:5432/homebase
+      JWT_SECRET: ${JWT_SECRET:-homebase-super-secret-key}
       PORT: 5001
-    ports:
-      - "5001:5001"
+    expose:
+      - "5001"
 
+  # Single entry point for the browser: serves the built frontend and
+  # reverse-proxies /api to the backend service (see nginx.conf) — the
+  # backend itself is not published to the host.
   frontend:
     build: ./frontend
     restart: unless-stopped

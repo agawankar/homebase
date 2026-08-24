@@ -11,7 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 
 const emptyForm = { email: "", newPassword: "", confirmPassword: "" };
 

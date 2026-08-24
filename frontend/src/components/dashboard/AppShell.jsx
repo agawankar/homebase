@@ -1,52 +1,15 @@
-import { useState } from "react";
+import { Box, Drawer } from "@mui/material";
 
-import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import SavingsIcon from "@mui/icons-material/Savings";
+import { SIDEBAR_WIDTH } from "./Sidebar";
+import { BOTTOM_NAV_HEIGHT } from "./BottomNav";
 
-import Sidebar, { SIDEBAR_WIDTH } from "./Sidebar";
-
-const AppShell = ({ sidebarProps, children }) => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
+// Generic app frame (side drawer + mobile bottom nav) shared by every app in
+// the suite — callers supply their own sidebar/bottomNav content so each app
+// (Expense Tracker, Todo, ...) can have a different nav without duplicating
+// this layout.
+const AppShell = ({ sidebar, bottomNav, children }) => {
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
-      <AppBar
-        position="fixed"
-        color="inherit"
-        elevation={0}
-        sx={{
-          display: { xs: "flex", md: "none" },
-          borderBottom: 1,
-          borderColor: "divider",
-        }}
-      >
-        <Toolbar sx={{ gap: 1 }}>
-          <IconButton edge="start" onClick={() => setMobileOpen(true)} aria-label="Open menu">
-            <MenuIcon />
-          </IconButton>
-
-          <SavingsIcon color="primary" fontSize="small" />
-
-          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-            Spendly
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <Drawer
-        variant="temporary"
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        ModalProps={{ keepMounted: true }}
-        sx={{
-          display: { xs: "block", md: "none" },
-          "& .MuiDrawer-paper": { width: SIDEBAR_WIDTH, boxSizing: "border-box" },
-        }}
-      >
-        <Sidebar {...sidebarProps} />
-      </Drawer>
-
       <Drawer
         variant="permanent"
         open
@@ -60,7 +23,7 @@ const AppShell = ({ sidebarProps, children }) => {
           },
         }}
       >
-        <Sidebar {...sidebarProps} />
+        {sidebar}
       </Drawer>
 
       <Box
@@ -68,13 +31,14 @@ const AppShell = ({ sidebarProps, children }) => {
         sx={{
           flex: 1,
           minWidth: 0,
-          mt: { xs: 7, md: 0 },
           ml: { xs: 0, md: `${SIDEBAR_WIDTH}px` },
-          p: { xs: 2, sm: 3, md: 4 },
+          pb: { xs: `${BOTTOM_NAV_HEIGHT + 24}px`, md: 0 },
         }}
       >
         {children}
       </Box>
+
+      {bottomNav}
     </Box>
   );
 };

@@ -1,35 +1,21 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 
-import {
-  Box,
-  Button,
-  Container,
-  Paper,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Link as MuiLink, TextField, Typography } from "@mui/material";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
+import AuthLayout from "../components/auth/AuthLayout";
 
 const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (event) => {
-    setForm({
-      ...form,
-      [event.target.name]: event.target.value,
-    });
+    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
   const handleSubmit = async (event) => {
@@ -40,87 +26,77 @@ const Register = () => {
 
     try {
       await register(form.name, form.email, form.password);
-
       navigate("/login");
-    } catch (error) {
-      setError(error.response?.data?.message || "Registration failed");
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container maxWidth="sm">
-      <Box
-        sx={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <Paper
-          elevation={3}
-          sx={{
-            width: "100%",
-            padding: 4,
-          }}
-        >
-          <Typography variant="h4" sx={{ mb: 3 }}>
-            Create Account
-          </Typography>
+    <AuthLayout
+      eyebrow="Get started"
+      title="Create your account"
+      subtitle="Free, no subscription — track spending in minutes."
+      footer={
+        <Typography color="text.secondary">
+          Already have an account?{" "}
+          <MuiLink component={RouterLink} to="/login" color="secondary" underline="hover" sx={{ fontWeight: 700 }}>
+            Log in
+          </MuiLink>
+        </Typography>
+      }
+    >
+      {error && (
+        <Alert severity="error" sx={{ mb: 2.5 }}>
+          {error}
+        </Alert>
+      )}
 
-          {error && (
-            <Typography color="error" sx={{ mb: 2 }}>
-              {error}
-            </Typography>
-          )}
+      <Box component="form" onSubmit={handleSubmit}>
+        <TextField
+          fullWidth
+          autoFocus
+          label="Name"
+          name="name"
+          autoComplete="name"
+          value={form.name}
+          onChange={handleChange}
+          required
+          sx={{ mb: 2 }}
+        />
 
-          <Box component="form" onSubmit={handleSubmit}>
-            <TextField
-              fullWidth
-              label="Name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              sx={{ mb: 2 }}
-            />
+        <TextField
+          fullWidth
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={form.email}
+          onChange={handleChange}
+          required
+          sx={{ mb: 2 }}
+        />
 
-            <TextField
-              fullWidth
-              label="Email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              sx={{ mb: 2 }}
-            />
+        <TextField
+          fullWidth
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={handleChange}
+          required
+          helperText="At least 6 characters"
+          sx={{ mb: 3 }}
+        />
 
-            <TextField
-              fullWidth
-              label="Password"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              sx={{ mb: 3 }}
-            />
-
-            <Button
-              fullWidth
-              type="submit"
-              variant="contained"
-              disabled={loading}
-            >
-              {loading ? "Creating..." : "Create Account"}
-            </Button>
-          </Box>
-
-          <Typography sx={{ mt: 3 }}>
-            Already have an account? <Link to="/login">Login</Link>
-          </Typography>
-        </Paper>
+        <Button fullWidth type="submit" variant="contained" color="secondary" size="large" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
+        </Button>
       </Box>
-    </Container>
+    </AuthLayout>
   );
 };
 

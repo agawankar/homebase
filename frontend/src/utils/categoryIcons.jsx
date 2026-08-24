@@ -9,6 +9,7 @@ import BoltIcon from "@mui/icons-material/Bolt";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import MovieIcon from "@mui/icons-material/Movie";
 import CategoryIcon from "@mui/icons-material/Category";
+import WorkRoundedIcon from "@mui/icons-material/WorkRounded";
 
 const ICONS_BY_NAME = {
   Household: HomeIcon,
@@ -24,3 +25,10 @@ const ICONS_BY_NAME = {
 };
 
 export const iconForCategory = (name) => ICONS_BY_NAME[name] || CategoryIcon;
+
+export const iconForIncome = () => WorkRoundedIcon;
+
+// Single call site (like iconForCategory/iconForIncome) so callers never
+// pick between the two via an inline ternary in JSX/render scope.
+export const iconForTransaction = (item) =>
+  item.kind === "expense" ? iconForCategory(item.category?.name) : iconForIncome();
